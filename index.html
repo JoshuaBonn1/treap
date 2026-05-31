@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interactive Treap Playground</title>
+    <meta
+      name="description"
+      content="A mobile-compatible GitHub Pages playground for learning treap operations."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__content">
+        <p class="eyebrow">Interactive data structure lab</p>
+        <h1>Treap Playground</h1>
+        <p class="hero__lede">
+          Explore a tree heap that keeps keys in binary-search order while
+          priorities bubble toward the root like a max-heap.
+        </p>
+        <div class="hero__chips" aria-label="Treap properties">
+          <span>BST by key</span>
+          <span>Max-heap by priority</span>
+          <span>Expected O(log n)</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel controls" aria-label="Treap controls">
+        <section class="card">
+          <div class="card__heading">
+            <h2>Node operations</h2>
+            <p>Insert, update, delete, or search by key.</p>
+          </div>
+
+          <div class="form-grid">
+            <label>
+              Key
+              <input id="keyInput" type="number" inputmode="numeric" value="50" />
+            </label>
+            <label>
+              Priority
+              <input
+                id="priorityInput"
+                type="number"
+                inputmode="numeric"
+                value="90"
+                min="1"
+                max="999"
+              />
+            </label>
+          </div>
+
+          <label class="checkbox-row">
+            <input id="randomPriorityToggle" type="checkbox" />
+            Use a random priority when inserting
+          </label>
+
+          <div class="button-grid">
+            <button id="insertBtn" class="primary">Insert / update</button>
+            <button id="deleteBtn">Delete</button>
+            <button id="searchBtn">Search</button>
+            <button id="randomPriorityBtn">Random priority</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__heading">
+            <h2>Build a treap</h2>
+            <p>Use <code>key:priority</code> pairs or plain keys.</p>
+          </div>
+          <label>
+            Bulk values
+            <textarea
+              id="bulkInput"
+              rows="4"
+              spellcheck="false"
+              placeholder="50:90, 25:72, 75:64, 10, 33"
+            ></textarea>
+          </label>
+          <div class="button-grid">
+            <button id="buildBtn" class="primary">Build from list</button>
+            <button id="addBulkBtn">Add list</button>
+            <button id="randomTreapBtn">Random treap</button>
+            <button id="resetDemoBtn">Reset demo</button>
+            <button id="clearBtn" class="danger">Clear</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__heading">
+            <h2>Queries and split</h2>
+            <p>Ask the structure questions without mutating it.</p>
+          </div>
+          <label>
+            Query key / split pivot
+            <input id="queryInput" type="number" inputmode="numeric" value="50" />
+          </label>
+          <div class="button-grid">
+            <button id="minBtn">Min</button>
+            <button id="maxBtn">Max</button>
+            <button id="predecessorBtn">Predecessor</button>
+            <button id="successorBtn">Successor</button>
+            <button id="splitBtn" class="primary">Preview split</button>
+            <button id="validateBtn">Validate</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card__heading">
+            <h2>History</h2>
+            <p>Step through structural changes.</p>
+          </div>
+          <div class="button-grid two">
+            <button id="undoBtn">Undo</button>
+            <button id="redoBtn">Redo</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="workspace">
+        <section class="card status-card" aria-live="polite">
+          <div>
+            <p class="eyebrow">Current operation</p>
+            <h2 id="statusTitle">Ready</h2>
+            <p id="statusDetail">
+              Insert a node, run a query, or tap any node in the drawing.
+            </p>
+          </div>
+          <div class="metrics" aria-label="Treap metrics">
+            <div>
+              <span id="nodeCount">0</span>
+              <small>nodes</small>
+            </div>
+            <div>
+              <span id="treeHeight">0</span>
+              <small>height</small>
+            </div>
+            <div>
+              <span id="rotationCount">0</span>
+              <small>rotations</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="card visual-card">
+          <div class="visual-toolbar">
+            <div>
+              <h2>Treap view</h2>
+              <p>Tap a node for details. Highlighted edges show a search path.</p>
+            </div>
+            <div class="toolbar-actions" aria-label="Tree view controls">
+              <button id="zoomOutBtn" title="Zoom out">-</button>
+              <button id="fitBtn">Fit</button>
+              <button id="zoomInBtn" title="Zoom in">+</button>
+            </div>
+          </div>
+          <div class="svg-wrap" id="svgWrap">
+            <svg
+              id="treeSvg"
+              role="img"
+              aria-label="Interactive treap visualization"
+            ></svg>
+          </div>
+          <div class="legend" aria-label="Legend">
+            <span><i class="legend-dot node"></i>Node</span>
+            <span><i class="legend-dot path"></i>Search path</span>
+            <span><i class="legend-dot found"></i>Matched</span>
+            <span><i class="legend-dot selected"></i>Selected</span>
+          </div>
+        </section>
+
+        <section class="details-grid">
+          <article class="card">
+            <h2>Selected node</h2>
+            <div id="selectedDetails" class="empty-state">
+              Tap a node or search for a key.
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>Traversals</h2>
+            <div class="traversal-list">
+              <div>
+                <strong>In-order</strong>
+                <p id="inorderList">Empty</p>
+              </div>
+              <div>
+                <strong>Pre-order</strong>
+                <p id="preorderList">Empty</p>
+              </div>
+              <div>
+                <strong>Level-order</strong>
+                <p id="levelorderList">Empty</p>
+              </div>
+            </div>
+          </article>
+        </section>
+
+        <section class="card" id="splitCard">
+          <div class="card__heading">
+            <h2>Split / merge preview</h2>
+            <p>
+              Split produces two valid treaps: keys less than or equal to the
+              pivot, and keys greater than the pivot. Merge joins those halves
+              when every left key is smaller than every right key.
+            </p>
+          </div>
+          <div id="splitOutput" class="empty-state">
+            Run "Preview split" to inspect the halves.
+          </div>
+          <div class="button-grid two split-actions">
+            <button id="useLeftBtn" disabled>Use left half</button>
+            <button id="useRightBtn" disabled>Use right half</button>
+            <button id="mergeHalvesBtn" disabled>Merge halves</button>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Built for GitHub Pages. All operations run in your browser; refresh to
+        restore the demo treap.
+      </p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>
