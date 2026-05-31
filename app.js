@@ -603,6 +603,7 @@
       state.splitCache = null;
       clearSplitPreview();
       els.priorityInput.value = priority;
+      els.queryInput.value = key;
       setStatus(
         existed ? "Node updated" : "Node inserted",
         `Key ${key} now has priority ${priority}; ${stats.rotations} rotation(s) restored heap order.`
@@ -633,6 +634,7 @@
       state.pathKeys = [];
       state.splitCache = null;
       clearSplitPreview();
+      els.queryInput.value = key;
       setStatus("Node deleted", `Removed key ${key} and merged its left and right subtrees.`);
       render();
     } catch (error) {
@@ -647,6 +649,7 @@
       state.pathKeys = searchPath(state.root, key);
       state.foundKey = node ? key : null;
       state.selectedKey = node ? key : null;
+      els.queryInput.value = key;
       setStatus(
         node ? "Key found" : "Key not found",
         node
@@ -881,6 +884,7 @@
 
     els.queryInput.addEventListener("keydown", (event) => {
       if (event.key === "Enter") {
+        els.keyInput.value = els.queryInput.value;
         handleSearch();
       }
     });
